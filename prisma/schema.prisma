@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Car {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  brand        String
+  pricePerDay  Int
+  type         String
+  transmission String
+  seats        Int
+  image        String?
+  images       String[]
+  category     String?
+  mileageLimitPerDay  Int?
+  extraChargePerKm    Int?
+  features            String[]
+  weekendSurchargePercent Int @default(0)
+  isAvailable  Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
+  reviews      Review[]
+}
+
+model Review {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  carId        String   @db.ObjectId
+  car          Car      @relation(fields: [carId], references: [id])
+  authorName   String
+  authorPhone  String
+  rating       Int      // 1–5
+  comment      String
+  createdAt    DateTime @default(now())
+}
+
+model Coupon {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  code            String   @unique
+  discountPercent Int      // e.g. 10 = 10%
+  maxUses         Int      @default(100)
+  usedCount       Int      @default(0)
+  expiresAt       DateTime?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+}
+
+model Booking {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  carId          String   @db.ObjectId
+  car            Car      @relation(fields: [carId], references: [id])
+  customerName   String
+  customerPhone  String
+  customerEmail  String?
+  startDate      DateTime
+  endDate        DateTime
+  totalPrice     Int
+  depositAmount  Int      @default(0)
+  depositPaid    Boolean  @default(false)
+  licenseImageUrl String?
+  couponCode      String?
+  discountAmount  Int      @default(0)
+  paymentStatus   String   @default("unpaid")  // unpaid | paid | refunded
+  stripeSessionId String?
+  status         String   @default("pending") // pending, confirmed, cancelled
+  createdAt      DateTime @default(now())
+}
